@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tugas kamsis</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+    <h1>WEB ENKRIPSI BLOCK CIPHER BY ERDI</h1>
+
+    <p>masukan pesan:</p>
+    <input type="text" id="inputText">
+
+    <p>masukan key</p>
+    <input type="number" id="inputkey">
+
+    <br><br>
+
+    <button onclick="enkripsi()">enkripsi</button>
+    <button onclick="deskripsi()">deskripsi</button>
+
+    <h3>hasil:</h3>
+
+    <p id="hasil"></p>
+
+    </div>
+
+    <script>
+         function substitusi(teks, key){
+            let hasil = "";
+
+            for(let i = 0; i < teks.length; i++){
+                let kode = teks.charCodeAt(i);
+                
+                kode = kode + key;
+
+                if(kode > 90){
+                    kode = kode - 26;
+                }
+                hasil += String.fromCharCode(kode);
+            }
+            return hasil;
+        }
+
+        function desubstitusi(teks, key){
+            let hasil = "";
+            
+            for(let i = 0; i < teks.length; i++){
+                let kode = teks.charCodeAt(i);
+
+                kode = kode - key;
+
+                if(kode < 65){
+                    kode = kode +26;
+                }
+                hasil += String.fromCharCode(kode);
+            }
+            return hasil;
+        }
+
+        function permutasibalik(teks){
+
+            let a = teks[0];
+            let b = teks[1];
+            let c = teks[2];
+            let d = teks[3];
+
+            return b + d + a + c;
+        }
+
+        function permutasi(teks){
+
+            let a = teks[0];
+            let b = teks[1];
+            let c = teks[2];
+            let d = teks[3];
+
+            return c + a + d + b;
+        }
+
+        function mirror(teks){
+            let a = teks[0];
+            let b = teks[1];
+            let c = teks[2];
+            let d = teks[3];
+
+            return d + c + b + a;
+        }
+
+        function enkripsi(){
+            let text = document.getElementById("inputText").value;
+            let key = parseInt(document.getElementById("inputkey").value);
+            text = text.toUpperCase();
+            text = text.replace(/\s/g,"");
+
+            while(text.length % 4 !== 0){
+                text += "X";
+            }
+
+            let blocks = [];
+
+            for(let i = 0; i < text.length; i += 4){
+                blocks.push(text.substring(i, i+4));
+            }
+
+            let hasilEnkripsi = [];
+            for(let i = 0; i < blocks.length; i++){
+                let hasil = substitusi(blocks[i], key);
+                hasil = permutasi(hasil);
+                hasil = mirror(hasil);
+                hasilEnkripsi.push(hasil);
+            }
+
+            document.getElementById("hasil").innerText = hasilEnkripsi.join("");
+        }
+
+        function deskripsi(){
+            let text = document.getElementById("inputText").value;
+            let key = parseInt(document.getElementById("inputkey").value);
+            text = text.toUpperCase();
+
+            let blocks = [];
+
+            for(let i = 0; i < text.length; i += 4){
+                blocks.push(text.substring(i, i+4));
+            }
+
+            let hasilDeskripsi = [];
+            for(let i = 0; i < blocks.length; i++){
+                let hasil = mirror(blocks[i]);
+                hasil = permutasibalik(hasil);
+                hasil = desubstitusi(hasil, key);
+                hasilDeskripsi.push(hasil);
+            }
+            let hasilakhir = hasilDeskripsi.join("");
+            hasilakhir = hasilakhir.replace(/X+$/,"");
+            document.getElementById("hasil").innerText = hasilakhir;
+        }
+
+    </script>
+</body>
+</html>
